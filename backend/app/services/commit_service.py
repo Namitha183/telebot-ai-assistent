@@ -61,8 +61,11 @@ class CommitService:
         Raises:
             ValueError: If path is outside repository or contains path traversal
         """
-        # Check for path traversal attempts
-        if ".." in file_path or file_path.startswith("/"):
+        # Check for path traversal attempts under both POSIX and Windows
+        # semantics (validated paths must be repo-relative on any host OS)
+        normalized = file_path.replace("\\", "/")
+        is_windows_drive = len(normalized) >= 2 and normalized[1] == ":" and normalized[0].isalpha()
+        if ".." in normalized or normalized.startswith("/") or is_windows_drive:
             raise ValueError(f"Invalid file path: {file_path} (path traversal detected)")
 
         # Resolve full path and ensure it's within repo directory

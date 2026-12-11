@@ -259,11 +259,19 @@ def test_timeout_error_classification():
     
     # First call raises timeout, second succeeds
     call_count = [0]
-    
+
+    # The installed OpenAI SDK requires APITimeoutError(request) where
+    # request is an httpx(-compatible) Request object.
+    try:
+        import httpx2 as _httpx
+    except ImportError:
+        import httpx as _httpx
+    timeout_request = _httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions")
+
     def mock_create(*args, **kwargs):
         call_count[0] += 1
         if call_count[0] == 1:
-            raise APITimeoutError("Request timed out")
+            raise APITimeoutError(timeout_request)
         return mock_response
     
     # Mock GitHub service to avoid real API calls

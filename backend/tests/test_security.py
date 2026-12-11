@@ -267,7 +267,11 @@ class TestSecurity(unittest.TestCase):
                 "../../../etc/passwd",
                 "/etc/passwd",
                 "C:\\Windows\\System32\\config\\sam",
-                "..\\..\\..\\Windows\\System32\\config\\sam"
+                "C:/Windows/System32/config/sam",
+                "C:relative/path",
+                "\\\\server\\share\\evil.txt",
+                "..\\..\\..\\Windows\\System32\\config\\sam",
+                "..\\..\\..\\etc\\passwd"
             ]
 
             for malicious_path in malicious_paths:
@@ -452,7 +456,8 @@ class TestPromptInjectionDefenses(unittest.TestCase):
             ]
         }
 
-        with patch.object(AIService, '_fetch_repository_files', return_value={"app.py": "x = 1"}), \
+        with patch('app.services.ai_service.client'), \
+             patch.object(AIService, '_fetch_repository_files', return_value={"app.py": "x = 1"}), \
              patch.object(AIService, '_call_ai_api_for_code_generation', return_value=ai_reply):
             result = AIService.generate_code_changes(
                 "https://github.com/owner/repo", "change it", ["app.py"]
